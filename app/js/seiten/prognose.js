@@ -1,4 +1,4 @@
-import { el, abschnitt, kopfzahl, geld, geldPlus, prozent, notiz, monatLang, wahl, regler, zahl, aufklapp } from '../ui.js';
+import { el, abschnitt, kopfzahl, geld, geldPlus, prozent, notiz, monatLang, monatKurz, wahl, regler, zahl, aufklapp } from '../ui.js';
 import { linien } from '../bilder.js';
 import { prognose, erreicht, monat, monatText, depot, phase, notgroschen } from '../rechnen.js';
 
@@ -25,8 +25,8 @@ export default function prognoseSeite(d) {
       lies: (p) => `Mitte ${geld(p.mitte)}, Spanne ${geld(p.unten)} bis ${geld(p.oben)}, eingezahlt ${geld(p.ein)}.`,
     }), el('p', { class: 'marke-satz' }, wann ? `${geld(s.ziel)} erreichst du im mittleren Verlauf im ${monatLang(monatText(wann))}.` : `${geld(s.ziel)} erreichst du bis ${monatLang(bis)} im mittleren Verlauf nicht.`));
     wegText.textContent = wege[s.weg].text;
-    tafel.replaceChildren(el('table', null, el('thead', null, el('tr', null, ['Monat', 'unten', 'Mitte', 'oben', 'eingezahlt'].map((t) => el('th', null, t)))),
-      el('tbody', null, punkte.filter((p) => p.m === ende || p.m % 6 === 0 || p === z).map((p) => el('tr', null, el('td', null, monatLang(monatText(p.m))), [p.unten, p.mitte, p.oben, p.ein].map((w) => el('td', { class: 'zahl' }, geld(w))))))));
+    tafel.replaceChildren(el('table', null, el('thead', null, el('tr', null, ['in €', 'unten', 'Mitte', 'oben', 'eingezahlt'].map((t, i) => el('th', { class: i ? 'zahl' : null }, t)))),
+      el('tbody', null, punkte.filter((p) => p.m === ende || p.m % 6 === 0 || p === z).map((p) => el('tr', null, el('td', null, `${monatKurz(monatText(p.m))} ${monatText(p.m).slice(2, 4)}`), [p.unten, p.mitte, p.oben, p.ein].map((w) => el('td', { class: 'zahl' }, geld(w).slice(0, -2))))))));
   }
   let takt;
   const bald = () => { cancelAnimationFrame(takt); takt = requestAnimationFrame(rechne); };

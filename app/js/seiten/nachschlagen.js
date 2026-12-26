@@ -73,11 +73,12 @@ export function bloecke(liste, ziel) {
 }
 function tabelle(kopf, zeilen, ziel) {
   const breit = kopf.length > 3;
-  const zahlSpalte = kopf.map((_, i) => i > 0 && zeilen.filter((z) => /^\**(ca\. )?[−+]?\d[\d.,]*( ?[€%].*)?\**$/.test(z[i] ?? '')).length > zeilen.length / 2);
+  const istZahl = (x) => /^\**(ca\. )?[−+]?\d[\d.,]*( ?[€%])?\**$/.test(x ?? '');
+  const zahlSpalte = kopf.map((_, i) => i > 0 && zeilen.filter((z) => istZahl(z[i])).length > zeilen.length / 2);
   return el('div', { class: 'tafel' + (breit ? ' karten' : '') }, el('table', null,
     el('thead', null, el('tr', null, kopf.map((k, i) => el('th', { class: zahlSpalte[i] ? 'zahl' : null }, k)))),
     el('tbody', null, zeilen.map((z) => {
       const id = z[0]?.match(/^B-\d+$/)?.[0];
-      return el('tr', { id: id ?? null, class: id && id === ziel ? 'ziel' : null }, z.map((x, i) => el('td', { 'data-k': kopf[i], class: [zahlSpalte[i] ? 'zahl' : '', !x || x === '–' ? 'leer' : ''].join(' ').trim() || null }, reich(x))));
+      return el('tr', { id: id ?? null, class: id && id === ziel ? 'ziel' : null }, z.map((x, i) => el('td', { 'data-k': kopf[i], class: [zahlSpalte[i] && istZahl(x) ? 'zahl' : '', !x || x === '–' ? 'leer' : ''].join(' ').trim() || null }, reich(x))));
     }))));
 }

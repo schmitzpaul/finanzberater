@@ -220,6 +220,7 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 34px; border: 0; bord
 .vspur .welt { top: -8px; margin-left: -1px; }
 
 /* --- Nachschlagen --------------------------------------------------------------------------------------------- */
+.seite-nachschlagen { gap: 32px; }
 .suchfeld { margin-top: 18px; }
 .tabliste a { display: grid; grid-template-columns: 38px 1fr auto; align-items: baseline; gap: 8px; padding: 14px 0; border-top: 1px solid var(--linie); text-decoration: none; }
 .tabliste a:first-child { border-top: 0; }
@@ -244,6 +245,8 @@ th:last-child, td:last-child { padding-right: 0; }
 .blaettern a:last-child { text-align: right; }
 .ziel { background: color-mix(in srgb, var(--ocker) 20%, transparent); }
 @media (max-width: 760px) {
+  td, th { padding-right: 10px; }
+  td:not(:first-child) { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere; }
   .karten table, .karten tbody, .karten tr, .karten td { display: block; }
   .karten thead { display: none; }
   .karten tr { padding: 12px 0; border-top: 1px solid var(--linie); }
