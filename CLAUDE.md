@@ -15,6 +15,7 @@ Fertig, der Befehl prüft, verschlüsselt, committet und pusht. Bei `FEHLER` wir
 
 - Ansehen: `node werkzeug/vorschau.mjs <Export.docx>`, dann http://localhost:8123, Passphrase `test`. Fasst Schlüssel und Datenstand nicht an.
 - Jeder Push auf `main`, der `app/` oder `netlify.toml` ändert, ist ein Deploy und kostet 15 der 300 Netlify-Credits im Monat. Änderungen sammeln, nicht einzeln pushen. Daten-Commits lösen keinen Deploy aus.
+- Vor dem Push in 320, 390 und 1360 Pixel Breite ansehen, hell und dunkel, auch mit verdeckten Beträgen.
 - Neue Datei in `app/`: auch in die Liste in `app/sw.js` eintragen, sonst fehlt sie offline.
 - Neues Feld aus dem Doc: in `werkzeug/auslesen.mjs` lesen und prüfen, in `app/js/seiten/` zeigen. Summen und Abstände rechnet die App selbst (`app/js/rechnen.js`).
 - Farben haben feste Bedeutung: Kobalt = Depot und Sparen, Türkis = Rücklagen, Ocker = frei und Leben, Mangan = geschuldet, Schiefer = Fixkosten, Rot nur für „jetzt“ und Eiliges.
