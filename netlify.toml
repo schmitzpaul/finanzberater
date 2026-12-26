@@ -3,13 +3,13 @@
 [build]
   publish = "app"
   command = "sed -i \"s/__VERSION__/${COMMIT_REF}/\" app/sw.js"
-  # Nur bauen, wenn sich die App selbst ändert. Neue Daten kosten so keine Netlify-Credits.
+  # Nur bauen, wenn sich die App selbst ändert. Die Daten liegen auf dem Zweig „daten“ und lösen gar keinen Build aus.
   ignore = "test -n \"$CACHED_COMMIT_REF\" && test \"$CACHED_COMMIT_REF\" != \"$COMMIT_REF\" && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- app netlify.toml"
 
 # Zweiter Weg zu den Daten, falls das Gerät GitHub nicht direkt erreicht.
 [[redirects]]
   from = "/daten/*"
-  to = "https://raw.githubusercontent.com/schmitzpaul/finanzberater/main/daten/:splat"
+  to = "https://raw.githubusercontent.com/schmitzpaul/finanzberater/daten/:splat"
   status = 200
 
 [[headers]]

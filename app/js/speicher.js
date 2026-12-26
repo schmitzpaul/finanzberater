@@ -2,7 +2,7 @@
 
 const LOKAL = '/daten/aktuell.json'; // Netlify reicht diese Adresse an GitHub weiter
 export const QUELLEN = /^(localhost|127\.)/.test(location.hostname) ? [LOKAL]
-  : ['https://raw.githubusercontent.com/schmitzpaul/finanzberater/main/daten/aktuell.json', LOKAL];
+  : ['https://raw.githubusercontent.com/schmitzpaul/finanzberater/daten/aktuell.json', LOKAL];
 
 const db = new Promise((ok, nein) => {
   const r = indexedDB.open('finanzberater', 1);

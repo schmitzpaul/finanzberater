@@ -1,12 +1,12 @@
 // Erzeugt ein neues Schlüsselpaar und eine zufällige Passphrase (einmalig oder zum Wechseln).
 //   node werkzeug/schluessel-neu.mjs --ersetzen
 // Achtung: macht die bisherige Passphrase ungültig.
-// Danach „aktualisieren.mjs“ laufen lassen, sonst passen Daten und Schlüssel nicht zusammen.
+// Danach werkzeug/schluessel.json committen und pushen, dann „aktualisieren.mjs“ laufen lassen. Erst dann gilt die neue.
 import { existsSync, writeFileSync } from 'node:fs';
 import { randomInt } from 'node:crypto';
 import { neuesPaar } from '../app/js/krypto.js';
 
-const ziel = new URL('../daten/schluessel.json', import.meta.url);
+const ziel = new URL('schluessel.json', import.meta.url);
 if (existsSync(ziel) && !process.argv.includes('--ersetzen')) { console.error('Es gibt schon einen Schlüssel. Mit --ersetzen wird die bisherige Passphrase ungültig.'); process.exit(1); }
 
 const silbe = () => 'bdfghklmnprstvwz'[randomInt(16)] + 'aeiou'[randomInt(5)];
