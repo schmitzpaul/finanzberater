@@ -1,0 +1,8 @@
+# Nie hochladen: Exporte enthalten Klartext
+*.docx
+*.pdf
+*.csv
+*.xlsx
+.netlify
+node_modules
+.DS_Store
