@@ -7,7 +7,7 @@
 /* Farben nach Kütahya-Fliesen: Kobalt, Türkis, Ocker, Mangan auf Glasurweiß, Bolusrot nur für „jetzt“ und Eiliges. */
 :root {
   color-scheme: light dark;
-  --grund: #F5F8F8; --blatt: #FFFFFF; --rille: #E1E9EB; --linie: #D2DBE0;
+  --grund: #F5F8F8; --blatt: #FFFFFF; --gewaehlt: #FFFFFF; --rille: #E1E9EB; --linie: #D2DBE0;
   --tinte: #121E45; --tinte2: #4A587B;
   --kobalt: #2B3FBC; --tuerkis: #099E9E; --ocker: #BE7800; --mangan: #992358; --schiefer: #5B6B86; --grau: #B9C4CF;
   --auf-kobalt: #fff; --auf-tuerkis: #071233; --auf-ocker: #071233; --auf-mangan: #fff; --auf-schiefer: #fff; --auf-grau: #071233;
@@ -16,7 +16,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --grund: #0E1836; --blatt: #17244B; --rille: #1C2A54; --linie: #2B3B69;
+    --grund: #0E1836; --blatt: #17244B; --gewaehlt: #3A4C86; --rille: #1C2A54; --linie: #2B3B69;
     --tinte: #EDF2FB; --tinte2: #A9B6D6;
     --kobalt: #6279DA; --tuerkis: #23B3B2; --ocker: #CC8A14; --mangan: #B53770; --schiefer: #8292B2; --grau: #45547C;
     --auf-kobalt: #071233; --auf-tuerkis: #071233; --auf-ocker: #071233; --auf-mangan: #fff; --auf-schiefer: #071233; --auf-grau: #fff;
@@ -151,7 +151,7 @@ details[open] > summary::after { transform: rotate(-135deg); margin-top: -2px; }
 .wahl label { flex: 1; position: relative; display: grid; }
 .wahl input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; margin: 0; }
 .wahl span { display: grid; place-items: center; min-height: 40px; padding: 0 6px; border-radius: 4px; text-align: center; font-size: 15px; line-height: 1.15; }
-.wahl input:checked + span { background: var(--blatt); font-weight: 640; box-shadow: 0 1px 2px rgb(7 18 51 / .16); }
+.wahl input:checked + span { background: var(--gewaehlt); font-weight: 640; box-shadow: 0 1px 2px rgb(7 18 51 / .16); }
 .wahl input:focus-visible + span { outline: 3px solid var(--kobalt); }
 
 .regler { margin-top: 20px; }
