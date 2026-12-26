@@ -122,7 +122,7 @@ export function linien({ punkte, reihen, band, marken = [], ziel, lies, hoehe = 
   let fadenkreuz, X;
 
   const zeichne = (B) => {
-    const L = 46, R = 10, O = 14, U = 26, H = hoehe;
+    const L = 46, R = 10, O = marken.length ? 28 : 14, U = 26, H = hoehe + O - 14;
     X = (m) => L + (m - m0) / Math.max(1, m1 - m0) * (B - L - R);
     X.zurueck = (px) => Math.round(m0 + (px - L) / (B - L - R) * (m1 - m0));
     const Y = (w) => O + (yMax - w) / (yMax - yMin) * (H - O - U);
@@ -133,7 +133,10 @@ export function linien({ punkte, reihen, band, marken = [], ziel, lies, hoehe = 
     const pfad = (f, liste = punkte) => liste.filter((p) => p[f] != null).map((p, i) => `${i ? 'L' : 'M'}${X(p.m).toFixed(1)} ${Y(p[f]).toFixed(1)}`).join('');
     if (band) k.append(sv('path', { d: pfad(band[1]) + pfad(band[0], [...punkte].reverse()).replace('M', 'L') + 'Z', class: 'band' }));
     if (ziel) k.append(sv('line', { x1: L, x2: B - R, y1: Y(ziel.wert), y2: Y(ziel.wert), class: 'referenz' }), sv('text', { x: L + 4, y: Y(ziel.wert) - 6, class: 'achse' }, ziel.text));
-    for (const x of marken) if (x.m > m0 && x.m <= m1) k.append(sv('line', { x1: X(x.m), x2: X(x.m), y1: O, y2: H - U, class: 'referenz' }), sv('text', { x: X(x.m) - 5, y: O + 9, class: 'achse rechts' }, x.text));
+    for (const x of marken) if (x.m > m0 && x.m <= m1) { // Beschriftung über der obersten Linie, links vom Strich, wenn dort Platz ist
+      const links = X(x.m) > 140;
+      k.append(sv('line', { x1: X(x.m), x2: X(x.m), y1: O - 20, y2: H - U, class: 'referenz' }), sv('text', { x: X(x.m) + (links ? -6 : 6), y: O - 10, class: links ? 'achse rechts' : 'achse' }, x.text));
+    }
     for (const r of reihen) {
       if (r.art !== 'punkte') k.append(sv('path', { d: pfad(r.feld), class: `linie s-${r.farbe}${r.art === 'strich' ? ' strichel' : ''}` }));
       if (r.art === 'punkte' || r.punkte) for (const p of punkte) if (p[r.feld] != null) k.append(sv('circle', { cx: X(p.m), cy: Y(p[r.feld]), r: 4.5, class: `punkt f-${r.farbe}` }));
