@@ -1,23 +1,33 @@
 import { el, abschnitt, kopfzahl, spur, geld, geldPlus, abstand, monatLang, monatKurz, tagMonat, reich, aufklapp, notiz } from '../ui.js';
 import { zeitleiste } from '../bilder.js';
-import { frei, liquide, verplant, gesamt, tageBis, heuteIso } from '../rechnen.js';
+import { frei, uebrig, liquide, verplant, gesamt, tageBis, heuteIso } from '../rechnen.js';
 
 export const FARBE_ABZUG = (name) => /Notgroschen/.test(name) ? 'tuerkis' : /Puffer/.test(name) ? 'grau' : 'mangan';
+
+const FARBE_VORGESEHEN = (name) => /Notgroschen|Rücklage/.test(name) ? 'tuerkis' : /Sparplan|Sparrate/.test(name) ? 'kobalt' : /Lücke/.test(name) ? 'grau' : 'schiefer';
 
 export default function heute(d) {
   const offen = d.termine.filter((t) => !t.ok).map((t) => ({ ...t, tage: tageBis(t.d) })).sort((a, b) => a.tage - b.tage);
   const bald = offen.filter((t) => t.tage <= 16), spaeter = offen.filter((t) => t.tage > 16);
   const [vor, jetzt] = d.verlauf.slice(-2);
+  const g = d.bisGehalt;
   const stand = d.vermoegen.filter((v) => v.art !== 'depot').map((v) => v.stand).sort()[0], alt = -tageBis(stand);
 
   return [
     el('div', { class: 'breit' },
-      kopfzahl('Frei verfügbar', geld(frei(d)),
-        el('p', null, `Von ${geld(liquide(d))} auf deinen Konten sind ${geld(verplant(d))} verplant.`, alt > 3 && el('span', { class: alt > 14 ? 'eilt' : null }, ` Stand vom ${tagMonat(stand)}.`))),
+      kopfzahl(g ? 'Bis zum Gehalt übrig' : 'Frei verfügbar', geld(uebrig(d)),
+        el('p', null, g && bisGehalt(uebrig(d), g.d), alt > 3 && el('span', { class: alt > 14 ? 'eilt' : null }, ` Stand vom ${tagMonat(stand)}.`))),
+      g && spur([
+        ...g.vorgesehen.map((a) => ({ name: a.name, kurz: a.name.split(' ')[0], wert: a.wert, farbe: FARBE_VORGESEHEN(a.name) })),
+        { name: 'Bis zum Gehalt übrig', kurz: 'Übrig', wert: uebrig(d), farbe: 'ocker', stark: true },
+      ], { randlos: true, titel: 'Frei verfügbares Geld' })),
+
+    abschnitt('Geld auf den Konten',
+      el('p', null, `Von ${geld(liquide(d))} sind ${geld(verplant(d))} fest zurückgelegt oder geschuldet. Frei verfügbar sind ${geld(frei(d))}${g?.vorgesehen.length ? ', davon ist ein Teil schon vorgesehen (oben)' : ''}.`),
       spur([
         ...d.abzuege.map((a) => ({ name: a.name, kurz: a.name.split(' ')[0], wert: a.wert, farbe: FARBE_ABZUG(a.name) })),
         { name: 'Frei verfügbar', kurz: 'Frei', wert: Math.max(0, frei(d)), farbe: 'ocker', stark: true },
-      ], { randlos: true, titel: 'Geld auf den Konten' })),
+      ], { titel: 'Geld auf den Konten' })),
 
     abschnitt('Als Nächstes',
       d.check && el('p', { class: 'check' }, el('strong', null, `Morgencheck ${tageBis(d.check.d) === 0 ? 'von heute' : `vom ${tagMonat(d.check.d)}`}: `), reich(d.check.text, { marken: false }), '.'),
@@ -30,6 +40,14 @@ export default function heute(d) {
     abschnitt(null, el('a', { class: 'grosszeile', href: '#/vermoegen' }, el('span', null, 'Vermögen'), el('strong', null, geld(gesamt(d))),
       jetzt && vor && el('span', { class: 'unten' }, `${geldPlus(jetzt.gesamt - vor.gesamt)} seit ${monatLang(vor.monat).split(' ')[0]}`))),
   ];
+}
+
+function bisGehalt(rest, iso) {
+  const tage = tageBis(iso), am = tagMonat(iso);
+  if (tage < 0) return `Das Gehalt war für den ${am} erwartet. Melde Claude deine Kontostände, dann stimmt die Zahl wieder.`;
+  if (rest <= 0) return `Bis zum Gehalt am ${am} ist schon alles verplant.`;
+  if (tage < 2) return `Das Gehalt kommt voraussichtlich ${tage ? 'morgen' : 'heute'}.`;
+  return `Rund ${geld(rest / tage)} am Tag bis zum Gehalt am ${am}.`;
 }
 
 function termin(t) {

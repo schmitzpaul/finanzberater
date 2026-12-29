@@ -1,5 +1,5 @@
 import { el, abschnitt, kopfzahl, spur, geld, prozent, zeile, notiz, monatLang, monatKurz, reich, wahl, eingabe, zahl, aufklapp } from '../ui.js';
-import { phase, monat, monatText, heuteIso, frei, summe } from '../rechnen.js';
+import { phase, monat, monatText, heuteIso, uebrig, summe } from '../rechnen.js';
 
 const kurz = (iso) => monatLang(iso).replace(/(\p{L}{3})\p{L}* (\d{2})(\d{2})/u, '$1 $3');
 const titel = (p) => !p.von ? `bis ${kurz(p.bis)}` : !p.bis ? `ab ${kurz(p.von)}` : `${p.von.slice(0, 4) === p.bis.slice(0, 4) ? kurz(p.von).slice(0, 3) : kurz(p.von)} bis ${kurz(p.bis)}`;
@@ -55,10 +55,10 @@ function kaufcheck(d) {
   const feld = el('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: '600', 'aria-label': 'Preis', oninput: () => rechne() });
   function rechne() {
     const roh = eingabe(feld.value);
-    if (!roh || roh < 0) return antwort.replaceChildren('Preis eingeben, dann siehst du, ob das freie Geld reicht.');
-    const preis = lira ? roh / d.lira.kurs : roh, rest = frei(d) - preis;
+    if (!roh || roh < 0) return antwort.replaceChildren('Preis eingeben, dann siehst du, ob das Geld bis zum Gehalt reicht.');
+    const preis = lira ? roh / d.lira.kurs : roh, rest = uebrig(d) - preis;
     const kopf = lira ? `${zahl(roh)} ₺ sind ${geld(preis)}. ` : '';
-    if (rest >= 0) return antwort.replaceChildren(el('strong', null, `${kopf}Passt.`), `Danach sind noch ${geld(rest)} frei verfügbar.`);
+    if (rest >= 0) return antwort.replaceChildren(el('strong', null, `${kopf}Passt.`), `Danach sind bis zum Gehalt noch ${geld(rest)} übrig.`);
     const monate = d.ueberschuss ? Math.ceil(-rest / d.ueberschuss) : null;
     antwort.replaceChildren(el('strong', null, `${kopf}Es fehlen ${geld(-rest)}.`),
       monate ? `Bei rund ${geld(d.ueberschuss)} Überschuss im Monat ist das in ${monate === 1 ? 'einem Monat' : `${monate} Monaten`} beisammen.` : '');

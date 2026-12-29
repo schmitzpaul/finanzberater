@@ -19,6 +19,8 @@ export const gesamt = (d) => summe(d.vermoegen, (v) => v.wert);
 export const liquide = (d) => summe(d.vermoegen.filter((v) => v.art !== 'depot'), (v) => v.wert);
 export const verplant = (d) => summe(d.abzuege, (a) => a.wert);
 export const frei = (d) => Math.round((liquide(d) - verplant(d)) * 100) / 100;
+/** Was davon bis zum nächsten Gehalt noch ausgegeben werden kann. Ältere Datenstände kennen das nicht, dann gilt „frei“. */
+export const uebrig = (d) => Math.round((frei(d) - summe(d.bisGehalt?.vorgesehen ?? [], (a) => a.wert)) * 100) / 100;
 export const depot = (d) => d.vermoegen.find((v) => v.art === 'depot')?.wert ?? 0;
 export const notgroschen = (d) => d.vermoegen.find((v) => v.art === 'notgroschen')?.wert ?? 0;
 

@@ -91,6 +91,18 @@ export function auslesen(alle) {
   muss(Math.abs(liquide - liquideDoc) < 0.03, `03: Liquide Mittel im Doc ${eur(liquideDoc)}, gerechnet ${eur(liquide)}.`);
   muss(Math.abs(frei - freiDoc) < 0.03, `03: Frei verfügbar im Doc ${eur(freiDoc)}, gerechnet ${eur(frei)}.`);
 
+  // Was von „Frei verfügbar“ bis zum nächsten Gehalt noch ausgegeben werden kann
+  const gehaltZeilen = tabelle('03', /^Bis zum Gehalt/, { name: /^Posten/, wert: /^Betrag/ });
+  const gehaltWert = (re) => zahl(gehaltZeilen.find((z) => re.test(nackt(z.name)))?.wert);
+  const bisGehalt = {
+    d: datum(abschnitt('03', /^Bis zum Gehalt/).map((b) => String(b.t ?? '').match(/Nächstes Gehalt:\**\s*(\d{2}\.\d{2}\.\d{4})/)?.[1]).find(Boolean)),
+    vorgesehen: gehaltZeilen.filter((z) => zahl(z.wert) < 0 && !/^Bis zum Gehalt/.test(nackt(z.name))).map((z) => ({ name: ohneMarke(z.name), wert: -zahl(z.wert) })),
+  };
+  const uebrig = rund(frei - summe(bisGehalt.vorgesehen.map((a) => a.wert)));
+  muss(bisGehalt.d, '03: „Nächstes Gehalt: TT.MM.JJJJ“ fehlt unter „Bis zum Gehalt“.');
+  muss(Math.abs(gehaltWert(/^Frei verfügbar/) - frei) < 0.03, `03: „Bis zum Gehalt“ beginnt mit ${eur(gehaltWert(/^Frei verfügbar/))}, frei verfügbar sind ${eur(frei)}.`);
+  muss(Math.abs(gehaltWert(/^Bis zum Gehalt/) - uebrig) < 0.03, `03: Bis zum Gehalt übrig im Doc ${eur(gehaltWert(/^Bis zum Gehalt/))}, gerechnet ${eur(uebrig)}.`);
+
   const konten = tabelle('03', /^Konten/, { name: /^Konto/, zweck: /^Zweck/, hinweis: /^Hinweise/ }, false)
     .map((z) => ({ name: nackt(z.name), zweck: ohneMarke(z.zweck), hinweis: ohneMarke(z.hinweis) }));
 
@@ -238,14 +250,14 @@ export function auslesen(alle) {
 
   const staende = tabs.map((t) => t.stand).filter((s) => s?.length === 10).sort();
   const daten = {
-    v: 1, stand: staende.at(-1) ?? null, vermoegen, abzuege, lira, konten,
+    v: 1, stand: staende.at(-1) ?? null, vermoegen, abzuege, bisGehalt, lira, konten,
     depot: { positionen, mix, kaeufe }, verbindlichkeiten, termine, check, aufgaben,
     gehalt, phasen, monatlich, danach, vertrag, grundsaetze, ziele, ueberschuss, versicherungen, verlauf, einkommen, steuer,
     tabs: tabs.map(({ nr, titel, stand, b }) => ({ nr, titel, stand, b: b.map((x) => x.a === 'h' ? ['h', x.e, x.t] : x.a === 'p' ? ['p', x.t] : x.a === 't' ? ['t', x.k, x.z] : 'h' in x ? ['c', x.h ? 1 : 0, x.t] : ['l', x.e, x.t]) })),
   };
   const kurz = [
     `Stand ${daten.stand}, ${tabs.length} Tabs, ${termine.filter((t) => !t.ok).length} offene Fristen`,
-    `Vermögen ${eur(gesamt)}, frei verfügbar ${eur(frei)}`,
+    `Vermögen ${eur(gesamt)}, frei verfügbar ${eur(frei)}, bis zum Gehalt ${eur(uebrig)}`,
     `Depot ${positionen.map((p) => p.k).join(', ')}; Verlauf ${verlauf.map((v) => v.monat).join(', ')}; Phasen ${phasen.map((p) => `${p.von ?? '…'} bis ${p.bis ?? '…'}`).join(' | ')}`,
   ];
   return { daten, fehler, hinweise, kurz };
