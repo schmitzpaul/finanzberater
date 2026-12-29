@@ -1,5 +1,5 @@
-// Was kann ich ausgeben, reicht es für etwas Bestimmtes, was steht an?
-import { el, seite, geld, zahl, reich, posten, aufklapp, wahl, eingabe, tagMonat, tagLang, monatLang } from '../ui.js';
+// Was kann ich ausgeben, was steht an?
+import { el, seite, geld, reich, posten, aufklapp, tagMonat, tagLang, monatLang } from '../ui.js';
 import { frei, uebrig, liquide, tageBis } from '../rechnen.js';
 import { staendeMelden } from './vermoegen.js';
 
@@ -7,7 +7,6 @@ export default function heute(d) {
   return seite([
     kopf(d),
     rechnung(d),
-    preisfrage(d),
   ], aufgaben(d));
 }
 
@@ -37,26 +36,6 @@ function rechnung(d) {
   const name = () => offen ? 'Rechnung schließen' : 'Rechnung zeigen';
   knopf.textContent = name();
   return [el('div', { class: 'knoepfe' }, knopf, el('button', { class: 'leise', onclick: () => staendeMelden(d) }, 'Kontostände melden')), zettel];
-}
-
-// --- „Was kostet es?“ -------------------------------------------------------------------------------
-let preis = '', lira = true; // bleibt stehen, wenn neue Daten eintreffen
-function preisfrage(d) {
-  const antwort = el('output', { for: 'preis' });
-  const feld = el('input', { id: 'preis', type: 'text', inputmode: 'decimal', autocomplete: 'off', value: preis, placeholder: 'Betrag', oninput: () => { preis = feld.value; rechne(); } });
-  const mitLira = () => lira && d.lira;
-  function rechne() {
-    const roh = eingabe(preis);
-    if (!roh || roh < 0) return antwort.replaceChildren();
-    const inEuro = mitLira() ? roh / d.lira.kurs : roh, rest = uebrig(d) - inEuro;
-    const monate = rest < 0 && d.ueberschuss ? Math.ceil(-rest / d.ueberschuss) : null;
-    antwort.replaceChildren(mitLira() ? `Das sind ${zahl(inEuro, inEuro < 100 ? 2 : 0)} €. ` : '',
-      rest >= 0 ? `Danach bleiben ${geld(rest)}.`
-        : `Dafür fehlen ${geld(-rest)}.${monate ? ` Bei rund ${geld(d.ueberschuss)} Überschuss im Monat dauert das ${monate === 1 ? 'einen Monat' : `${monate} Monate`}.` : ''}`);
-  }
-  rechne();
-  return el('div', { class: 'preis' }, el('label', { for: 'preis' }, 'Was kostet es?'),
-    el('div', { class: 'eingabe' }, feld, d.lira && wahl('Währung', [['TRY', '₺', 'Lira'], ['EUR', '€', 'Euro']], lira ? 'TRY' : 'EUR', (w) => { lira = w === 'TRY'; rechne(); })), antwort);
 }
 
 // --- Was ansteht --------------------------------------------------------------------------------------

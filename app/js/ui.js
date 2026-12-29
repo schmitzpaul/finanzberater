@@ -80,11 +80,6 @@ export const posten = (name, betrag, { mitte, unten, summe } = {}) => el('div', 
   el('span', null, name), mitte && el('span', { class: 'zahl neben' }, mitte), el('span', { class: 'zahl' }, betrag), unten && el('span', { class: 'neben unten' }, unten));
 export const aufklapp = (name, ...inhalt) => el('details', { class: 'aufklapp' }, el('summary', null, name), el('div', null, inhalt));
 
-export function wahl(name, optionen, wert, beiWahl) {
-  return el('div', { class: 'wahl', role: 'radiogroup', 'aria-label': name }, optionen.map(([w, t, lang]) =>
-    el('label', null, el('input', { type: 'radio', name, value: w, checked: w === wert, 'aria-label': lang, onchange: () => beiWahl(w) }), el('span', null, t))));
-}
-
 export function blatt(name, ...inhalt) {
   const d = el('dialog', { class: 'blatt', 'aria-label': name, onclick: (e) => { if (e.target === d) d.close(); }, onclose: () => d.remove() },
     el('div', { class: 'blatt-kopf' }, el('h2', null, name), el('button', { class: 'leise', onclick: () => d.close() }, 'Schließen')), inhalt);

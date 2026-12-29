@@ -37,6 +37,12 @@ button { cursor: pointer; }
 .kopf { display: flex; align-items: center; justify-content: space-between; height: 52px; margin-bottom: 18px; }
 #auge { width: 48px; height: 48px; margin-right: -12px; display: grid; place-items: center; background: none; border: 0; }
 #auge svg { width: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+/* Auf dem Handy fest, deckend und so breit wie der Bildschirm: Sonst zeichnet iOS den oberen Rand der installierten App weich. */
+@media screen and (max-width: 899px) {
+  html { scroll-padding-top: calc(env(safe-area-inset-top) + 52px); }
+  .antwort { padding-top: calc(env(safe-area-inset-top) + 70px); }
+  .kopf { position: fixed; inset: 0 0 auto; z-index: 5; height: calc(env(safe-area-inset-top) + 52px); margin: 0; padding: env(safe-area-inset-top) var(--rand) 0; background: var(--gelb); }
+}
 .antwort > h1 + p { margin-top: 16px; }
 .beleg { padding: 28px var(--rand) calc(env(safe-area-inset-bottom) + 96px); }
 .beleg section + section, .beleg section + .mehrteile, .beleg nav + section { margin-top: 32px; }
@@ -72,20 +78,12 @@ summary::-webkit-details-marker { display: none; }
 .leise { background: none; border: 0; padding: 0; min-height: 44px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .knopf { border: 0; border-radius: 8px; min-height: 50px; padding: 0 22px; background: var(--schrift); color: var(--grund); font-weight: 660; margin-top: 16px; }
 .knopf:disabled { opacity: .55; }
-.preis { margin-top: 20px; }
-.preis output { display: block; min-height: 1.4em; margin-top: 10px; }
 .eingabe { display: flex; background: #FFF; color: #000; border-radius: 8px; margin-top: 8px; }
 .eingabe > input { flex: 1; min-width: 0; height: 54px; padding: 0 16px; border: 0; background: none; font-size: 20px; border-radius: 8px; appearance: none; font-variant-numeric: tabular-nums; }
 .eingabe:has(> input:focus-visible) { outline: 3px solid #000; outline-offset: 2px; }
 .eingabe > input:focus-visible { outline: 0; }
 .eingabe > input::-webkit-search-cancel-button { filter: grayscale(1) brightness(0); }
 .eingabe > input::placeholder, .feld input::placeholder { color: #6B6B6B; opacity: 1; }
-.wahl { display: flex; padding: 5px; }
-.wahl label { position: relative; display: grid; }
-.wahl input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.wahl span { display: grid; place-items: center; width: 44px; border-radius: 5px; font-size: 20px; color: #6B6B6B; }
-.wahl input:checked + span { background: #000; color: #FFF; }
-.wahl input:focus-visible + span { outline: 3px solid #000; outline-offset: 2px; }
 .feld { display: block; }
 .feld + .feld { margin-top: 14px; }
 .feld input { display: block; width: 100%; height: 50px; margin-top: 4px; padding: 0 14px; font-size: 19px; background: var(--flaeche); border: 0; border-radius: 8px; appearance: none; font-variant-numeric: tabular-nums; }
