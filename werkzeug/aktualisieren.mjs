@@ -1,25 +1,17 @@
-// Bringt den aktuellen Stand des Claude Docs in die App.
-//   node werkzeug/aktualisieren.mjs <Export.docx>            prüfen, verschlüsseln, hochladen
-//   node werkzeug/aktualisieren.mjs <Export.docx> --probe    nur prüfen, nichts hochladen
-//   … --trotzdem   auch mit Fehlern veröffentlichen
+// Verschlüsselt die fertigen App-Daten und lädt sie hoch. Aufgerufen wird das vom privaten Daten-Repo beim Speichern.
+//   node werkzeug/aktualisieren.mjs <Daten.json>            prüfen, verschlüsseln, hochladen
+//   node werkzeug/aktualisieren.mjs <Daten.json> --probe    nur prüfen, nichts hochladen
 import { readFileSync } from 'node:fs';
 import { deflateRawSync } from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { bloecke } from './docx.mjs';
-import { auslesen } from './auslesen.mjs';
+import { lies } from './lesen.mjs';
 import { versiegeln } from '../app/js/krypto.js';
 
 const datei = process.argv.slice(2).find((a) => !a.startsWith('--'));
-const will = (x) => process.argv.includes('--' + x);
-if (!datei) { console.error('Aufruf: node werkzeug/aktualisieren.mjs <Export.docx> [--probe] [--trotzdem]'); process.exit(2); }
-
-const { daten, fehler, hinweise, kurz } = auslesen(bloecke(datei));
-console.log(kurz.join('\n'));
-for (const h of hinweise) console.log('Hinweis: ' + h);
-for (const f of fehler) console.log('FEHLER: ' + f);
-if (fehler.length && !will('trotzdem')) { console.log('Nicht veröffentlicht. Erst das Doc korrigieren.'); process.exit(1); }
-if (will('probe')) process.exit(0);
+if (!datei) { console.error('Aufruf: node werkzeug/aktualisieren.mjs <Daten.json> [--probe]'); process.exit(2); }
+const daten = lies(datei);
+if (process.argv.includes('--probe')) { console.log(`Daten vom ${daten.stand} sind vollständig. Nichts hochgeladen.`); process.exit(0); }
 
 const { offen, privat } = JSON.parse(readFileSync(new URL('schluessel.json', import.meta.url), 'utf8'));
 const zeit = new Date().toISOString().slice(0, 19) + 'Z';

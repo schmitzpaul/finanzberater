@@ -102,14 +102,14 @@ function geruest() {
 function menue() {
   const wann = new Date(umschlag.t).toLocaleString('de-DE', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   const b = blatt('Daten und Gerät',
-    el('p', null, `Stand des Docs: ${tagKurz(daten.stand)}. In die App übernommen am ${wann} Uhr.`),
+    el('p', null, `Stand der Daten: ${tagKurz(daten.stand)}. In die App übernommen am ${wann} Uhr.`),
     el('button', { class: 'knopf', onclick: async (e) => {
       e.target.disabled = true;
       const neu = await aktualisiere();
       melde(neu === null ? 'Gerade nicht erreichbar.' : neu ? 'Neuer Stand geladen.' : 'Du hast schon den neuesten Stand.');
       b.close();
     } }, 'Nach neuem Stand sehen'),
-    aufklapp('So kommen neue Zahlen in die App', el('p', null, 'Sag Claude im Projekt, was sich geändert hat, oder nutze „Neue Stände melden“ unter Vermögen. Claude trägt es ins Doc ein und schickt den neuen Stand hierher.')),
+    aufklapp('So kommen neue Zahlen in die App', el('p', null, 'Sag Claude im Projekt, was sich geändert hat, oder nutze „Neue Stände melden“ unter Vermögen. Claude trägt es ein und schickt den neuen Stand hierher.')),
     aufklapp('Auf den Home-Bildschirm', el('p', null, 'iPhone: in Safari auf Teilen tippen, dann „Zum Home-Bildschirm“. Beim ersten Öffnen dort fragt die App noch einmal nach der Passphrase.')),
     aufklapp('Von diesem Gerät abmelden', el('p', null, 'Löscht Schlüssel und Daten auf diesem Gerät. Zum Öffnen brauchst du dann wieder die Passphrase.'),
       el('button', { class: 'knopf-rot', onclick: async () => { await vergiss('schluessel'); await vergiss('umschlag'); daten = schluessel = umschlag = null; b.close(); sperre(); } }, 'Abmelden')));

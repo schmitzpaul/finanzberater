@@ -1,18 +1,16 @@
 // Zeigt die App lokal mit echten Daten, ohne Schlüssel oder Datenstand im Repo anzufassen.
-//   node werkzeug/vorschau.mjs <Export.docx> [Port]     Passphrase in der Vorschau: test
+//   node werkzeug/vorschau.mjs <Daten.json> [Port]     Passphrase in der Vorschau: test
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { extname, normalize } from 'node:path';
 import { deflateRawSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
-import { bloecke } from './docx.mjs';
-import { auslesen } from './auslesen.mjs';
+import { lies } from './lesen.mjs';
 import { neuesPaar, versiegeln } from '../app/js/krypto.js';
 
 const wurzel = fileURLToPath(new URL('..', import.meta.url)), port = +(process.argv[3] ?? 8123);
-const { daten, fehler, hinweise, kurz } = auslesen(bloecke(process.argv[2]));
-console.log([...kurz, ...hinweise.map((h) => 'Hinweis: ' + h), ...fehler.map((f) => 'FEHLER: ' + f)].join('\n'));
+const daten = lies(process.argv[2]);
 const paar = await neuesPaar('test', 1000);
 const umschlag = JSON.stringify({ ...await versiegeln(deflateRawSync(Buffer.from(JSON.stringify(daten))), paar.offen, new Date().toISOString().slice(0, 19) + 'Z'), k: paar.privat });
 const csp = readFileSync(wurzel + 'netlify.toml', 'utf8').match(/Content-Security-Policy = "([^"]+)"/)[1];

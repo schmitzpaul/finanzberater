@@ -77,7 +77,7 @@ function istGegenPlan(d) {
   ];
 }
 
-// Kurzer Weg zurück: Stände eintippen, als Text an Claude geben, Claude pflegt das Doc und die App.
+// Kurzer Weg zurück: Stände eintippen, als Text an Claude geben, Claude pflegt Daten und App.
 function staendeMelden(d, konten) {
   const felder = konten.flatMap((k) => d.lira && /TRY/.test(k.teile ?? '')
     ? [{ n: `${k.name} in €`, k, alt: k.wert - d.lira.betrag / d.lira.kurs, w: 'EUR' }, { n: `${k.name} in ₺`, k, alt: d.lira.betrag, w: 'TRY', kurs: d.lira.kurs }]
@@ -91,12 +91,12 @@ function staendeMelden(d, konten) {
   };
   for (const f of felder) f.i = el('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: zahl(f.alt, 2), oninput: rechne });
   const blattEl = blatt('Neue Stände melden',
-    el('p', null, 'Trag ein, was sich geändert hat, und gib den Text im Claude-Projekt weiter. Claude pflegt das Doc und die App.'),
+    el('p', null, 'Trag ein, was sich geändert hat, und gib den Text im Claude-Projekt weiter. Claude trägt die Stände ein.'),
     felder.map((f) => el('label', { class: 'feld' }, f.n, f.i)), vorschau,
     el('button', { class: 'knopf', onclick: async () => {
       const neu = rechne();
       if (!neu.length) return melde('Noch kein Stand eingetragen.');
-      const text = `Neue Kontostände vom ${new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}: ${neu.map((f) => `${f.k.name} ${zahl(f.neu, 2)} ${f.w}`).join(', ')}. Bitte im Doc eintragen und die App aktualisieren.`;
+      const text = `Neue Kontostände vom ${new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}: ${neu.map((f) => `${f.k.name} ${zahl(f.neu, 2)} ${f.w}`).join(', ')}. Bitte eintragen.`;
       try {
         if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ text });
         else { await navigator.clipboard.writeText(text); melde('Text kopiert.'); }

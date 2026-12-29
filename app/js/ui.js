@@ -48,7 +48,7 @@ export function abstand(tage) {
   return monate < 24 ? `in ${monate} Monaten` : `in ${zahl(tage / 365.25, 1).replace(',0', '')} Jahren`;
 }
 
-// --- Text aus dem Doc: fett, Beträge, Verweise ------------------------------------------------
+// --- Text aus den Unterlagen: fett, Beträge, Verweise ------------------------------------------------
 const MARKEN = { F: 'Angabe von dir', S: 'Schätzung', R: 'Recherche', IBKR: 'live von IBKR' };
 export function reich(text, { marken = true, suche } = {}) {
   const teile = [];

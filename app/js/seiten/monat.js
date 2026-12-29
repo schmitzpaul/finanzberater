@@ -2,7 +2,7 @@ import { el, abschnitt, kopfzahl, spur, geld, prozent, zeile, notiz, monatLang, 
 import { phase, monat, monatText, heuteIso, uebrig, summe } from '../rechnen.js';
 
 const kurz = (iso) => monatLang(iso).replace(/(\p{L}{3})\p{L}* (\d{2})(\d{2})/u, '$1 $3');
-const titel = (p) => !p.von ? `bis ${kurz(p.bis)}` : !p.bis ? `ab ${kurz(p.von)}` : `${p.von.slice(0, 4) === p.bis.slice(0, 4) ? kurz(p.von).slice(0, 3) : kurz(p.von)} bis ${kurz(p.bis)}`;
+const titel = (p) => p.von && p.von === p.bis ? kurz(p.von) : !p.von ? `bis ${kurz(p.bis)}` : !p.bis ? `ab ${kurz(p.von)}` : `${p.von.slice(0, 4) === p.bis.slice(0, 4) ? kurz(p.von).slice(0, 3) : kurz(p.von)} bis ${kurz(p.bis)}`;
 
 export default function monatSeite(d) {
   const jetzt = monat(heuteIso());
@@ -18,7 +18,7 @@ export default function monatSeite(d) {
       { name: 'Sparen', wert: p.sparen, farbe: 'kobalt' },
       { name: 'Rest', wert: Math.max(0, p.rest), farbe: 'grau' },
     ].filter((t) => t.wert > 0), { randlos: true, stellen: 0, anteil: true, titel: 'Netto eines Monats' }),
-    wahl('Zeitraum', d.phasen.map((x, i) => [String(i), titel(x)]), String(d.phasen.indexOf(p)), (i) => { p = d.phasen[+i]; zeige(); oben.querySelector('input:checked')?.focus(); }));
+    ...d.phasen.length > 1 ? [wahl('Zeitraum', d.phasen.map((x, i) => [String(i), titel(x)]), String(d.phasen.indexOf(p)), (i) => { p = d.phasen[+i]; zeige(); oben.querySelector('input:checked')?.focus(); })] : []);
   zeige();
 
   const brutto = d.gehalt.find((g) => g.art === 'brutto'), netto = d.gehalt.find((g) => g.art === 'netto');

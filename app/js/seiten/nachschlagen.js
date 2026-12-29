@@ -53,7 +53,7 @@ function tabSeite(d, tab, ziel) {
   ];
 }
 
-/** Blöcke aus dem Doc. Breite Tabellen werden auf dem Handy zu Karteikarten. */
+/** Blöcke aus den Unterlagen. Breite Tabellen werden auf dem Handy zu Karteikarten. */
 export function bloecke(liste, ziel) {
   const aus = [];
   let punkte = null;

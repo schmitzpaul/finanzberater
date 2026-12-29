@@ -7,17 +7,17 @@ Persönliche Finanz-App für Handy und Laptop. Statische Seite auf Netlify, Date
 ## Wie die Daten in die App kommen
 
 ```
-Claude Doc  →  Word-Export  →  node werkzeug/aktualisieren.mjs <Export.docx>  →  Zweig „daten“: aktuell.json  →  App
+privates Daten-Repo  →  node werkzeug/aktualisieren.mjs <Daten.json>  →  Zweig „daten“: aktuell.json  →  App
 ```
 
-Eine Quelle, ein Befehl, eine Datei. Das Werkzeug liest die Tabellen des Docs, prüft alle Summen gegeneinander, verschlüsselt und lädt hoch. Dafür braucht es kein Geheimnis und keinen Netlify-Deploy. Netlify baut nur `main`, der Datenstand liegt auf einem eigenen Zweig. Die App holt sich den neuen Stand beim Öffnen selbst (spätestens nach 5 Minuten).
+Das private Repo prüft und rechnet, dieses Werkzeug verschlüsselt und lädt hoch. Dafür braucht es kein Geheimnis und keinen Netlify-Deploy. Netlify baut nur `main`, der Datenstand liegt auf einem eigenen Zweig. Die App holt sich den neuen Stand beim Öffnen selbst (spätestens nach 5 Minuten).
 
 ## Was wo liegt
 
 | Ort | Inhalt |
 |---|---|
 | `app/` | die App, ohne Fremdpakete und ohne Build-Schritt |
-| `werkzeug/` | `aktualisieren` (Refresh), `auslesen` (Doc → Daten, mit Prüfungen), `vorschau` (lokal ansehen), `schluessel-neu` (Passphrase wechseln), `schluessel.json` (öffentlicher Schlüssel, privater nur mit Passphrase nutzbar) |
+| `werkzeug/` | `aktualisieren` (verschlüsseln und hochladen), `lesen` (Vollständigkeit prüfen), `vorschau` (lokal ansehen), `schluessel-neu` (Passphrase wechseln), `schluessel.json` (öffentlicher Schlüssel, privater nur mit Passphrase nutzbar) |
 | Zweig `daten` | nur `aktuell.json`, der verschlüsselte Stand |
 
 ## Verschlüsselung

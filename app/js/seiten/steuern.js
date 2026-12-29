@@ -3,7 +3,7 @@ import { tageBis, verkauf, offeneAkte } from '../rechnen.js';
 import { bloecke } from './nachschlagen.js';
 
 export default function steuern(d) {
-  if (!d.steuer.length) return [abschnitt('Steuern', notiz('Im Doc gibt es noch keine Steuer-Jahresakte.'))];
+  if (!d.steuer.length) return [abschnitt('Steuern', notiz('Es gibt noch keine Steuerakte.'))];
   const k = el('div', { class: 'unterseite' });
   const zeige = (jahr) => k.replaceChildren(...akte(d, d.steuer.find((s) => s.jahr === jahr)).flat(Infinity).filter(Boolean));
   const start = offeneAkte(d).jahr;
@@ -49,7 +49,7 @@ function freibetrag(d, s) {
   const k = Object.keys(d.depot.kaeufe).find((x) => x === s.vorschlag?.k) ?? Object.keys(d.depot.kaeufe)[0];
   const pos = d.depot.positionen.find((p) => p.k === k), lose = d.depot.kaeufe[k];
   const diesesJahr = new Date().getFullYear() === s.jahr;
-  const sicher = diesesJahr && s.freibetrag ? s.freibetrag.von : 1000, hoechstens = 1000;
+  const [sicher, hoechstens] = diesesJahr && s.freibetrag ? [s.freibetrag.von, s.freibetrag.bis] : [1000, 1000];
   const st = { stueck: Math.min(diesesJahr && s.vorschlag ? s.vorschlag.stueck : 0, Math.floor(pos.stueck)), kurs: pos.wert / pos.stueck };
   const bild = el('div'), text = el('output', { class: 'ablesung knapp' });
   const kurs = el('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', value: zahl(st.kurs, 2), oninput: () => { const w = eingabe(kurs.value); if (w > 0) { st.kurs = w; rechne(); } } });
@@ -62,15 +62,15 @@ function freibetrag(d, s) {
     ].filter((t) => t.wert > 0), { stellen: 0, titel: 'Sparerpauschbetrag' }));
     text.replaceChildren(el('strong', null, `${st.stueck} Stück ${k}: Erlös ${geld(r.erloes)}, Gewinn ${geld(r.gewinn)}.`),
       p > hoechstens ? `${geld(p - hoechstens)} liegen über dem Freibetrag, darauf fallen grob ${geld((p - hoechstens) * 0.26375)} Steuer an (ohne Kirchensteuer).`
-        : p > sicher ? `Das sind ${geld(p - sicher)} mehr als der sicher freie Teil von ${geld(sicher)}, aber weniger als die vollen ${geld(hoechstens)}.`
+        : p > sicher ? `Das sind ${geld(p - sicher)} mehr als der sicher freie Teil von ${geld(sicher)}, aber weniger als die höchstens freien ${geld(hoechstens)}.`
           : `Bleibt im sicher freien Teil von ${geld(sicher)}.`);
   }
   rechne();
   return [
-    el('p', null, `${geld(hoechstens)} Kapitalerträge im Jahr sind steuerfrei. ${diesesJahr && s.freibetrag ? `Davon sind ${s.jahr} noch ${geld(s.freibetrag.von)} bis ${geld(s.freibetrag.bis)} übrig.` : `Für ${new Date().getFullYear()} geht davon noch die Vorabpauschale ab.`}`),
+    el('p', null, `${geld(1000)} Kapitalerträge im Jahr sind steuerfrei. ${diesesJahr && s.freibetrag ? `Davon sind ${s.jahr} noch ${geld(s.freibetrag.von)} bis ${geld(s.freibetrag.bis)} übrig.` : `Für ${new Date().getFullYear()} geht davon noch die Vorabpauschale ab.`}`),
     bild, text,
     regler(`Stück ${k} verkaufen`, { min: 0, max: Math.floor(pos.stueck), schritt: 1, wert: st.stueck, text: (w) => `${w} von ${zahl(pos.stueck, pos.stueck % 1 ? 1 : 0)}`, beiAenderung: (w) => { st.stueck = w; rechne(); } }),
     el('label', { class: 'feld' }, 'Kurs in €', kurs),
-    notiz(`Zuerst gekaufte Anteile gelten als zuerst verkauft, 30\u00a0% des Gewinns sind steuerfrei${s.vorab ? `, versteuerte Vorabpauschalen sind mit ${geld(s.vorab)} je Stück geschätzt` : ''}.${diesesJahr && s.vorschlag ? ` Voreingestellt ist der Vorschlag aus dem Doc.` : ''} Entscheiden musst du selbst.`),
+    notiz(`Zuerst gekaufte Anteile gelten als zuerst verkauft, 30\u00a0% des Gewinns sind steuerfrei${s.vorab ? `, versteuerte Vorabpauschalen sind mit ${geld(s.vorab)} je Stück geschätzt` : ''}.${diesesJahr && s.vorschlag ? ` Voreingestellt ist der vorgemerkte Verkauf.` : ''} Entscheiden musst du selbst.`),
   ];
 }
