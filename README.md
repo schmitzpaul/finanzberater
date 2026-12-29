@@ -24,4 +24,4 @@ Das private Repo prüft und rechnet, dieses Werkzeug verschlüsselt und lädt ho
 
 ECDH P-256, HKDF und AES-256-GCM für die Daten. Der private Schlüssel ist mit der Passphrase verpackt (PBKDF2, 1 Million Runden, AES-256-GCM). Nach dem Entsperren liegt er nicht auslesbar im Browser-Speicher des Geräts.
 
-Schrift: Sofia Sans, SIL Open Font License (`app/schriften/LICENSE.txt`).
+Schrift: Commissioner, SIL Open Font License (`app/schriften/LICENSE.txt`).

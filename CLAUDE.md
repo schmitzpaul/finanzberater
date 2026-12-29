@@ -15,7 +15,8 @@ Macht das Daten-Repo beim Speichern von selbst: Es ruft `node werkzeug/aktualisi
 - Vor dem Push in 320, 390 und 1360 Pixel Breite ansehen, hell und dunkel, auch mit verdeckten Beträgen.
 - Neue Datei in `app/`: auch in die Liste in `app/sw.js` eintragen, sonst fehlt sie offline.
 - Neues Feld: im Daten-Repo in `programm/ansicht.mjs` liefern, hier in `app/js/seiten/` zeigen. Summen und Abstände rechnet die App selbst (`app/js/rechnen.js`).
-- Farben haben feste Bedeutung: Kobalt = Depot und Sparen, Türkis = Rücklagen, Ocker = frei und Leben, Mangan = geschuldet, Schiefer = Fixkosten, Rot nur für „jetzt“ und Eiliges.
+- Drei Seiten, je eine Frage: Heute (Was kann ich ausgeben, was ist zu tun?), Vermögen (Wie steht es, wo liegt es?), Nachschlagen (alles Seltene). Neues kommt zuerst in die Unterlagen; auf die ersten zwei Seiten nur, was im Alltag zählt, und dann fällt etwas anderes weg.
+- Gestaltung: Gelb trägt die Antwort, Weiß den Beleg. Ein Strich steht nur über einer Summe, Rot nur bei Überfälligem. Drei Schriftgrößen, eine Schrift. Keine Karten, bunten Balken, Symbole oder weiteren Farben.
 - Alle Beträge über `geld()` ausgeben, sonst funktioniert „Beträge verbergen“ nicht.
 
 ## Passphrase

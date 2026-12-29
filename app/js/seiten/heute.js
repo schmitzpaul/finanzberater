@@ -1,60 +1,105 @@
-import { el, abschnitt, kopfzahl, spur, geld, geldPlus, abstand, monatLang, monatKurz, tagMonat, reich, aufklapp, notiz } from '../ui.js';
-import { zeitleiste } from '../bilder.js';
-import { frei, uebrig, liquide, verplant, gesamt, tageBis, heuteIso } from '../rechnen.js';
-
-export const FARBE_ABZUG = (name) => /Notgroschen/.test(name) ? 'tuerkis' : /Puffer/.test(name) ? 'grau' : 'mangan';
-
-const FARBE_VORGESEHEN = (name) => /Notgroschen|Rücklage/.test(name) ? 'tuerkis' : /Sparplan|Sparrate/.test(name) ? 'kobalt' : /Lücke/.test(name) ? 'grau' : 'schiefer';
+// Was kann ich ausgeben, reicht es für etwas Bestimmtes, was steht an?
+import { el, seite, geld, zahl, reich, posten, aufklapp, wahl, eingabe, tagMonat, tagLang, monatLang } from '../ui.js';
+import { frei, uebrig, liquide, tageBis } from '../rechnen.js';
+import { staendeMelden } from './vermoegen.js';
 
 export default function heute(d) {
-  const offen = d.termine.filter((t) => !t.ok).map((t) => ({ ...t, tage: tageBis(t.d) })).sort((a, b) => a.tage - b.tage);
-  const bald = offen.filter((t) => t.tage <= 16), spaeter = offen.filter((t) => t.tage > 16);
-  const [vor, jetzt] = d.verlauf.slice(-2);
-  const g = d.bisGehalt;
-  const stand = d.vermoegen.filter((v) => v.art !== 'depot').map((v) => v.stand).sort()[0], alt = -tageBis(stand);
+  return seite([
+    kopf(d),
+    rechnung(d),
+    preisfrage(d),
+  ], aufgaben(d));
+}
 
+function kopf(d) {
+  const g = d.bisGehalt, rest = uebrig(d), tage = g ? tageBis(g.d) : null;
+  const wann = tage === 1 ? 'bis morgen' : tage > 1 ? `bis zum ${+g.d.slice(8)}.` : 'übrig'; // das nächste Gehalt ist nie weiter als einen Monat weg
+  const satz = !g ? '' : tage < 0 ? `Das Gehalt war für den ${tagMonat(g.d)} erwartet. Mit neuen Kontoständen stimmt die Zahl wieder.`
+    : rest <= 0 ? 'Bis zum Gehalt ist schon alles verplant.'
+      : tage < 2 ? `${tage ? 'Dann' : 'Heute'} kommt das Gehalt.` : `Rund ${geld(rest / tage)} am Tag, dann kommt das Gehalt.`;
+  const stand = aeltester(d);
   return [
-    el('div', { class: 'breit' },
-      kopfzahl(g ? 'Bis zum Gehalt übrig' : 'Frei verfügbar', geld(uebrig(d)),
-        el('p', null, g && bisGehalt(uebrig(d), g.d), alt > 3 && el('span', { class: alt > 14 ? 'eilt' : null }, ` Stand vom ${tagMonat(stand)}.`))),
-      g && spur([
-        ...g.vorgesehen.map((a) => ({ name: a.name, kurz: a.name.split(' ')[0], wert: a.wert, farbe: FARBE_VORGESEHEN(a.name) })),
-        { name: 'Bis zum Gehalt übrig', kurz: 'Übrig', wert: uebrig(d), farbe: 'ocker', stark: true },
-      ], { randlos: true, titel: 'Frei verfügbares Geld' })),
-
-    abschnitt('Geld auf den Konten',
-      el('p', null, `Von ${geld(liquide(d))} sind ${geld(verplant(d))} fest zurückgelegt oder geschuldet. Frei verfügbar sind ${geld(frei(d))}${g?.vorgesehen.length ? ', davon ist ein Teil schon vorgesehen (oben)' : ''}.`),
-      spur([
-        ...d.abzuege.map((a) => ({ name: a.name, kurz: a.name.split(' ')[0], wert: a.wert, farbe: FARBE_ABZUG(a.name) })),
-        { name: 'Frei verfügbar', kurz: 'Frei', wert: Math.max(0, frei(d)), farbe: 'ocker', stark: true },
-      ], { titel: 'Geld auf den Konten' })),
-
-    abschnitt('Als Nächstes',
-      d.check && el('p', { class: 'check' }, el('strong', null, `Morgencheck ${tageBis(d.check.d) === 0 ? 'von heute' : `vom ${tagMonat(d.check.d)}`}: `), reich(d.check.text, { marken: false }), '.'),
-      bald.length ? el('ol', { class: 'termine' }, bald.map(termin)) : notiz('In den nächsten zwei Wochen steht nichts an.'),
-      spaeter.length > 0 && aufklapp(`Später, ${spaeter.length} Termine`, el('ol', { class: 'termine' }, spaeter.map(termin))),
-      d.aufgaben.length > 0 && aufklapp(`Ohne Termin, ${d.aufgaben.length} Aufgaben`, el('ul', { class: 'punkte' }, d.aufgaben.map((a) => el('li', null, reich(a.was, { marken: false }), verweis(a.tab)))))),
-
-    abschnitt('Deine Vertragszeit', notiz('Zieh über die Leiste, um einen Monat anzusehen.'), zeitleiste(d)),
-
-    abschnitt(null, el('a', { class: 'grosszeile', href: '#/vermoegen' }, el('span', null, 'Vermögen'), el('strong', null, geld(gesamt(d))),
-      jetzt && vor && el('span', { class: 'unten' }, `${geldPlus(jetzt.gesamt - vor.gesamt)} seit ${monatLang(vor.monat).split(' ')[0]}`))),
+    el('h1', null, geld(rest), el('br'), wann),
+    el('p', null, satz, tageBis(stand) < 0 && ` Kontostände vom ${tagMonat(stand)}.`),
   ];
 }
+/** Ältester Stand der Konten, von denen der Alltag bezahlt wird. */
+export const aeltester = (d) => d.vermoegen.filter((v) => v.art === 'konto').map((v) => v.stand).sort()[0];
 
-function bisGehalt(rest, iso) {
-  const tage = tageBis(iso), am = tagMonat(iso);
-  if (tage < 0) return `Das Gehalt war für den ${am} erwartet. Melde Claude deine Kontostände, dann stimmt die Zahl wieder.`;
-  if (rest <= 0) return `Bis zum Gehalt am ${am} ist schon alles verplant.`;
-  if (tage < 2) return `Das Gehalt kommt voraussichtlich ${tage ? 'morgen' : 'heute'}.`;
-  return `Rund ${geld(rest / tage)} am Tag bis zum Gehalt am ${am}.`;
+let offen = false;
+function rechnung(d) {
+  const minus = (a) => posten(a.name, geld(-a.wert, 2));
+  const zettel = el('div', { id: 'rechnung', hidden: !offen },
+    posten('Auf den Konten', geld(liquide(d), 2)), d.abzuege.map(minus),
+    posten('Frei', geld(frei(d), 2), { summe: true }), (d.bisGehalt?.vorgesehen ?? []).map(minus),
+    d.bisGehalt?.vorgesehen.length > 0 && posten('Bis zum Gehalt', geld(uebrig(d), 2), { summe: true }));
+  const knopf = el('button', { class: 'leise', 'aria-expanded': String(offen), 'aria-controls': 'rechnung', onclick: () => { offen = zettel.hidden; zettel.hidden = !offen; knopf.setAttribute('aria-expanded', String(offen)); knopf.textContent = name(); } });
+  const name = () => offen ? 'Rechnung schließen' : 'Rechnung zeigen';
+  knopf.textContent = name();
+  return [el('div', { class: 'knoepfe' }, knopf, el('button', { class: 'leise', onclick: () => staendeMelden(d) }, 'Kontostände melden')), zettel];
 }
 
-function termin(t) {
-  const nurMonat = t.d.length === 7;
-  return el('li', null,
-    el('time', { datetime: t.d }, el('b', null, nurMonat ? monatKurz(t.d) : String(+t.d.slice(8))), el('span', null, nurMonat ? t.d.slice(0, 4) : t.d.slice(0, 4) === heuteIso().slice(0, 4) || t.tage < 60 ? monatKurz(t.d) : `${monatKurz(t.d)} ${t.d.slice(2, 4)}`)),
-    el('div', null, el('p', null, reich(t.was, { marken: false })),
-      el('p', { class: 'unten' }, el('span', { class: t.tage <= 7 ? 'eilt' : null }, nurMonat ? `${abstand(Math.max(0, t.tage)).replace(/^in/, 'bis Monatsende, in')}` : abstand(t.tage)), verweis(t.tab))));
+// --- „Was kostet es?“ -------------------------------------------------------------------------------
+let preis = '', lira = true; // bleibt stehen, wenn neue Daten eintreffen
+function preisfrage(d) {
+  const antwort = el('output', { for: 'preis' });
+  const feld = el('input', { id: 'preis', type: 'text', inputmode: 'decimal', autocomplete: 'off', value: preis, placeholder: 'Betrag', oninput: () => { preis = feld.value; rechne(); } });
+  const mitLira = () => lira && d.lira;
+  function rechne() {
+    const roh = eingabe(preis);
+    if (!roh || roh < 0) return antwort.replaceChildren();
+    const inEuro = mitLira() ? roh / d.lira.kurs : roh, rest = uebrig(d) - inEuro;
+    const monate = rest < 0 && d.ueberschuss ? Math.ceil(-rest / d.ueberschuss) : null;
+    antwort.replaceChildren(mitLira() ? `Das sind ${zahl(inEuro, inEuro < 100 ? 2 : 0)} €. ` : '',
+      rest >= 0 ? `Danach bleiben ${geld(rest)}.`
+        : `Dafür fehlen ${geld(-rest)}.${monate ? ` Bei rund ${geld(d.ueberschuss)} Überschuss im Monat dauert das ${monate === 1 ? 'einen Monat' : `${monate} Monate`}.` : ''}`);
+  }
+  rechne();
+  return el('div', { class: 'preis' }, el('label', { for: 'preis' }, 'Was kostet es?'),
+    el('div', { class: 'eingabe' }, feld, d.lira && wahl('Währung', [['TRY', '₺', 'Lira'], ['EUR', '€', 'Euro']], lira ? 'TRY' : 'EUR', (w) => { lira = w === 'TRY'; rechne(); })), antwort);
 }
-const verweis = (tab) => tab && el('a', { class: 'verweis', href: +tab >= 10 ? '#/steuern' : `#/nachschlagen/${tab}` }, 'Details');
+
+// --- Was ansteht --------------------------------------------------------------------------------------
+const WOCHE = 7, MINDESTENS = 3;
+
+function aufgaben(d) {
+  const alle = d.termine.filter((t) => !t.ok).map((t) => ({ ...t, tage: tageBis(t.d) })).sort((a, b) => a.tage - b.tage);
+  let n = alle.filter((t) => t.tage <= WOCHE).length;
+  if (n < MINDESTENS) n = Math.min(MINDESTENS, alle.length);
+  while (n && n < alle.length && alle[n].d === alle[n - 1].d) n++; // einen Tag nie zerreißen
+  const bald = alle.slice(0, n), spaeter = alle.slice(n);
+  const heutige = bald.filter((t) => t.tage === 0);
+  const pruefung = d.check && tageBis(d.check.d);
+  return [
+    gruppe('Überfällig', bald.filter((t) => t.tage < 0), 'eilt'),
+    el('section', null, el('h2', null, 'Heute'), heutige.length ? liste(heutige) : el('p', null, 'Nichts zu tun.'),
+      d.check && el('p', { class: 'neben' }, pruefung === 0 ? reich(d.check.text.replace(/^Heute nichts zu tun\.?\s*/, '').replace(/(?<=[^.!?])$/, '.'), { marken: false }) : `Letzter Morgencheck am ${tagMonat(d.check.d)}.`)),
+    tageweise(bald.filter((t) => t.tage > 0)),
+    (spaeter.length > 0 || d.aufgaben.length > 0) && el('div', { class: 'mehrteile' },
+      spaeter.length > 0 && aufklapp(`Später (${spaeter.length})`, tageweise(spaeter)),
+      d.aufgaben.length > 0 && aufklapp(`Ohne Termin (${d.aufgaben.length})`, liste(d.aufgaben))),
+  ];
+}
+const gruppe = (titel, termine, klasse) => termine.length > 0 && el('section', null, el('h2', { class: klasse }, titel), liste(termine));
+const tageweise = (termine) => [...new Set(termine.map((t) => t.d))].map((tag) => gruppe(tagName(tag), termine.filter((t) => t.d === tag)));
+function tagName(iso) {
+  if (iso.length === 7) return `Bis Ende ${monatLang(iso)}`;
+  const jahr = tageBis(iso) > 300 ? ` ${iso.slice(0, 4)}` : '';
+  return (tageBis(iso) === 1 ? `Morgen, ${tagMonat(iso)}` : tagLang(iso)) + jahr;
+}
+const liste = (t) => el('ul', { class: 'aufgaben' }, t.map((x) => el('li', null, aufgabe(x))));
+
+/** Die Sache selbst steht da, Begründung und Nebenschritte erst auf Tippen. */
+function aufgabe(t) {
+  const [, was, tag, monat, jahr] = t.was.match(/^(.*?)(?: \(spätestens (\d\d)\.(\d\d)\.(\d{4})\))?$/s);
+  const bis = jahr && `${jahr}-${monat}-${tag}`, automatisch = / ?\(automatisch\)/.test(was);
+  const [satz, rest] = teile(was.replace(/ ?\(automatisch\)| ?\[(?:B-\d+|F|S|R|IBKR)\]/g, ''));
+  const kurz = [reich(satz), (bis || automatisch) && el('span', { class: 'neben' }, bis ? ` bis ${tagMonat(bis)}${tageBis(bis) > 300 ? ` ${jahr}` : ''}` : ' läuft automatisch')];
+  if (!rest) return kurz;
+  return el('details', null, el('summary', null, kurz, ' ', el('span', { class: 'mehr' }, 'mehr')), el('p', { class: 'neben' }, reich(rest)));
+}
+/** Teilt nach dem ersten Satz oder Strichpunkt. Abkürzungen und Daten wie „06.01.“ zählen nicht als Satzende. */
+function teile(s) {
+  const m = s.match(/(?<=\p{Ll}{2}|[€)])(?<!\b(?:ca|inkl|bzw|evtl|usw|ggf|max|mind))(?:\. (?=\p{Lu})|; )/u);
+  return m ? [s.slice(0, m.index), s.slice(m.index + m[0].length).replace(/^\p{Ll}/u, (x) => x.toUpperCase())] : [s.replace(/(?<=[\p{L}€)])\.$/u, ''), ''];
+}
