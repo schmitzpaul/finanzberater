@@ -4,11 +4,11 @@ import { depotverlauf } from '../bilder.js';
 import { gesamt, depot, uebrig, summe, monat, prognose } from '../rechnen.js';
 import { aeltester } from './heute.js';
 
-const RENDITE = 0.05;
+const RENDITE = 0.07, INFLATION = 0.02; // Rendite vor Inflation, langfristiger Durchschnitt weltweiter Aktien
 
 export default function vermoegen(d) {
   const [vor, jetzt] = d.verlauf.slice(-2), plus = jetzt && vor ? jetzt.gesamt - vor.gesamt : null;
-  const bis = d.vertrag.bis, punkte = prognose(d, { rendite: RENDITE, bis }), z = punkte.at(-1);
+  const bis = d.vertrag.bis, punkte = prognose(d, { rendite: RENDITE, bis }), z = punkte.at(-1), kaufkraft = z.mitte / (1 + INFLATION) ** ((punkte.length - 1) / 12);
   const grob = (n, auf) => geld(Math.round(n / auf) * auf);
   return seite([
     el('h1', null, geld(gesamt(d)), el('br'), 'Vermögen'),
@@ -17,7 +17,7 @@ export default function vermoegen(d) {
       vorher: d.verlauf.filter((v) => monat(v.monat) < monat(d.stand)).map((v) => ({ m: monat(v.monat), wert: v.etf })), punkte,
       jetzt: ['Depot heute', geld(depot(d))], ende: [monatLang(bis), `etwa ${grob(z.mitte, 100)}`],
     }),
-    el('p', { class: 'fuss' }, `Zum Vertragsende, mit ${prozent(RENDITE)} im Jahr und ${grob(z.ein - depot(d), 100)} aus dem Sparplan. In 8 von 10 Fällen werden es ${grob(z.unten, 1000)} bis ${grob(z.oben, 1000)}.`),
+    el('p', { class: 'fuss' }, `Zum Vertragsende, mit ${prozent(RENDITE)} im Jahr und ${grob(z.ein - depot(d), 100)} aus dem Sparplan. Nach heutiger Kaufkraft rund ${grob(kaufkraft, 100)}, bei ${prozent(INFLATION)} Inflation. In 8 von 10 Fällen werden es ${grob(z.unten, 1000)} bis ${grob(z.oben, 1000)}.`),
   ], [
     el('section', null, el('h2', null, 'Wo es liegt'),
       [...d.vermoegen].sort((a, b) => b.wert - a.wert).map((v) => konto(d, v)),
